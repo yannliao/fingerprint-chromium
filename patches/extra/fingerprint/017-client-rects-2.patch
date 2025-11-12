@@ -1,8 +1,6 @@
-diff --git a/third_party/blink/renderer/core/dom/document.cc b/third_party/blink/renderer/core/dom/document.cc
-index 76c494dfd2..b90c977aae 100644
 --- a/third_party/blink/renderer/core/dom/document.cc
 +++ b/third_party/blink/renderer/core/dom/document.cc
-@@ -876,8 +876,8 @@ Document::Document(const DocumentInit& initializer,
+@@ -876,8 +876,8 @@ Document::Document(const DocumentInit& i
    if (command_line->HasSwitch(switches::kFingerprint)) {
      std::string seed_str = command_line->GetSwitchValueASCII(switches::kFingerprint);
      // 为x和y使用不同的组合字符串
@@ -13,7 +11,7 @@ index 76c494dfd2..b90c977aae 100644
  
      uint32_t hash_val_x = std::hash<std::string>{}(combined_x);
      uint32_t hash_val_y = std::hash<std::string>{}(combined_y);
-@@ -886,9 +886,9 @@ Document::Document(const DocumentInit& initializer,
+@@ -886,9 +886,9 @@ Document::Document(const DocumentInit& i
      double norm_x = (hash_val_x & 0xFFFFFFFF) / 4294967295.0 - 0.5;
      double norm_y = (hash_val_y & 0xFFFFFFFF) / 4294967295.0 - 0.5;
  
@@ -26,11 +24,9 @@ index 76c494dfd2..b90c977aae 100644
    }
    if (base::FeatureList::IsEnabled(features::kDelayAsyncScriptExecution) &&
        features::kDelayAsyncScriptExecutionDelayByDefaultParam.Get()) {
-diff --git a/third_party/blink/renderer/core/dom/element.cc b/third_party/blink/renderer/core/dom/element.cc
-index ea51bb5e04..9751e36b03 100644
 --- a/third_party/blink/renderer/core/dom/element.cc
 +++ b/third_party/blink/renderer/core/dom/element.cc
-@@ -2822,6 +2822,28 @@ void Element::ClientQuads(Vector<gfx::QuadF>& quads) const {
+@@ -2822,6 +2822,28 @@ void Element::ClientQuads(Vector<gfx::Qu
    }
  }
  
@@ -72,7 +68,7 @@ index ea51bb5e04..9751e36b03 100644
      }
    }
    return MakeGarbageCollected<DOMRectList>(quads);
-@@ -2873,7 +2897,9 @@ gfx::RectF Element::GetBoundingClientRectNoLifecycleUpdate() const {
+@@ -2873,7 +2897,9 @@ gfx::RectF Element::GetBoundingClientRec
                                                     *element_layout_object);
    const base::CommandLine* command_line = base::CommandLine::ForCurrentProcess();
    if (command_line->HasSwitch(switches::kFingerprint)) {
@@ -83,11 +79,9 @@ index ea51bb5e04..9751e36b03 100644
    }
    return result;
  }
-diff --git a/third_party/blink/renderer/core/dom/element.h b/third_party/blink/renderer/core/dom/element.h
-index 2efec95027..626fa11abc 100644
 --- a/third_party/blink/renderer/core/dom/element.h
 +++ b/third_party/blink/renderer/core/dom/element.h
-@@ -530,6 +530,8 @@ class CORE_EXPORT Element : public ContainerNode, public Animatable {
+@@ -530,6 +530,8 @@ class CORE_EXPORT Element : public Conta
    // does not (yet) apply (overflow) element clipping (crbug.com/889840).
    gfx::Rect VisibleBoundsInLocalRoot() const;
  
@@ -96,11 +90,9 @@ index 2efec95027..626fa11abc 100644
    DOMRectList* getClientRects();
    // Returns a rectangle in zoomed pixel units.
    gfx::RectF GetBoundingClientRectNoLifecycleUpdateNoAdjustment() const;
-diff --git a/third_party/blink/renderer/core/dom/range.cc b/third_party/blink/renderer/core/dom/range.cc
-index 1721d6e922..9baf9245aa 100644
 --- a/third_party/blink/renderer/core/dom/range.cc
 +++ b/third_party/blink/renderer/core/dom/range.cc
-@@ -1639,7 +1639,7 @@ DOMRectList* Range::getClientRects() const {
+@@ -1639,7 +1639,7 @@ DOMRectList* Range::getClientRects() con
    const base::CommandLine* command_line = base::CommandLine::ForCurrentProcess();
    if (command_line->HasSwitch(switches::kFingerprint)) {
      for (gfx::QuadF& quad : quads) {
@@ -109,7 +101,7 @@ index 1721d6e922..9baf9245aa 100644
      }
    }
  
-@@ -1653,7 +1653,7 @@ DOMRect* Range::getBoundingClientRect() const {
+@@ -1653,7 +1653,7 @@ DOMRect* Range::getBoundingClientRect()
    auto rect = BoundingRect();
    const base::CommandLine* command_line = base::CommandLine::ForCurrentProcess();
    if (command_line->HasSwitch(switches::kFingerprint)) {
@@ -118,11 +110,9 @@ index 1721d6e922..9baf9245aa 100644
    }
    return DOMRect::FromRectF(rect);
  }
-diff --git a/ui/gfx/geometry/quad_f.cc b/ui/gfx/geometry/quad_f.cc
-index b6306c2cc5..da400b46f5 100644
 --- a/ui/gfx/geometry/quad_f.cc
 +++ b/ui/gfx/geometry/quad_f.cc
-@@ -137,6 +137,22 @@ void QuadF::Scale(float x_scale, float y_scale) {
+@@ -137,6 +137,22 @@ void QuadF::Scale(float x_scale, float y
    p4_.Scale(x_scale, y_scale);
  }
  
@@ -145,8 +135,6 @@ index b6306c2cc5..da400b46f5 100644
  void QuadF::operator+=(const Vector2dF& rhs) {
    p1_ += rhs;
    p2_ += rhs;
-diff --git a/ui/gfx/geometry/quad_f.h b/ui/gfx/geometry/quad_f.h
-index 6c3d299edb..6c3885cf6d 100644
 --- a/ui/gfx/geometry/quad_f.h
 +++ b/ui/gfx/geometry/quad_f.h
 @@ -106,6 +106,11 @@ class COMPONENT_EXPORT(GEOMETRY) QuadF {

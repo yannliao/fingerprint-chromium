@@ -1,8 +1,6 @@
-diff --git a/v8/src/inspector/v8-runtime-agent-impl.cc b/v8/src/inspector/v8-runtime-agent-impl.cc
-index 97411218b7..7faa2a4ee3 100644
 --- a/v8/src/inspector/v8-runtime-agent-impl.cc
 +++ b/v8/src/inspector/v8-runtime-agent-impl.cc
-@@ -1019,22 +1019,23 @@ void V8RuntimeAgentImpl::bindingCalled(const String16& name,
+@@ -1042,22 +1042,23 @@ void V8RuntimeAgentImpl::bindingCalled(c
  
  void V8RuntimeAgentImpl::addBindings(InspectedContext* context) {
    const String16 contextName = context->humanReadableName();
@@ -42,7 +40,7 @@ index 97411218b7..7faa2a4ee3 100644
  }
  
  void V8RuntimeAgentImpl::restore() {
-@@ -1147,7 +1148,7 @@ void V8RuntimeAgentImpl::inspect(
+@@ -1170,7 +1171,7 @@ void V8RuntimeAgentImpl::inspect(
  }
  
  void V8RuntimeAgentImpl::messageAdded(V8ConsoleMessage* message) {
@@ -51,11 +49,9 @@ index 97411218b7..7faa2a4ee3 100644
  }
  
  bool V8RuntimeAgentImpl::reportMessage(V8ConsoleMessage* message,
-diff --git a/v8/src/inspector/v8-runtime-agent-impl.h b/v8/src/inspector/v8-runtime-agent-impl.h
-index 6587915e7e..74badf8fa3 100644
 --- a/v8/src/inspector/v8-runtime-agent-impl.h
 +++ b/v8/src/inspector/v8-runtime-agent-impl.h
-@@ -144,7 +144,7 @@ class V8RuntimeAgentImpl : public protocol::Runtime::Backend {
+@@ -160,7 +160,7 @@ class V8RuntimeAgentImpl : public protoc
                 std::unique_ptr<protocol::DictionaryValue> hints,
                 int executionContextId);
    void messageAdded(V8ConsoleMessage*);

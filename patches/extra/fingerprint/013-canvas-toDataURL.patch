@@ -1,5 +1,3 @@
-diff --git a/third_party/blink/renderer/core/html/canvas/html_canvas_element.cc b/third_party/blink/renderer/core/html/canvas/html_canvas_element.cc
-index ee2030a065..8880c396fe 100644
 --- a/third_party/blink/renderer/core/html/canvas/html_canvas_element.cc
 +++ b/third_party/blink/renderer/core/html/canvas/html_canvas_element.cc
 @@ -33,6 +33,7 @@
@@ -18,7 +16,7 @@ index ee2030a065..8880c396fe 100644
  #include "build/build_config.h"
  #include "services/metrics/public/cpp/ukm_recorder.h"
  #include "services/metrics/public/cpp/ukm_source_id.h"
-@@ -1267,6 +1269,55 @@ String HTMLCanvasElement::ToDataURLInternal(const String& mime_type,
+@@ -1267,6 +1269,55 @@ String HTMLCanvasElement::ToDataURLInter
        noised = CanvasInterventionsHelper::MaybeNoiseSnapshot(
            context_, GetExecutionContext(), image_bitmap, GetRasterMode());
      }

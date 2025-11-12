@@ -1,8 +1,6 @@
-diff --git a/headless/lib/browser/headless_browser_impl.cc b/headless/lib/browser/headless_browser_impl.cc
-index 560bdba320..dd52c27101 100644
 --- a/headless/lib/browser/headless_browser_impl.cc
 +++ b/headless/lib/browser/headless_browser_impl.cc
-@@ -55,7 +55,7 @@ namespace headless {
+@@ -59,7 +59,7 @@ namespace headless {
  namespace {
  
  // Product name for building the default user agent string.

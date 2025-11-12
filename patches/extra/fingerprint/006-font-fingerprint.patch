@@ -1,5 +1,3 @@
-diff --git a/third_party/blink/renderer/platform/fonts/font_cache.cc b/third_party/blink/renderer/platform/fonts/font_cache.cc
-index b3a4c782c6..94b4ffbacb 100644
 --- a/third_party/blink/renderer/platform/fonts/font_cache.cc
 +++ b/third_party/blink/renderer/platform/fonts/font_cache.cc
 @@ -32,14 +32,17 @@
@@ -20,7 +18,7 @@ index b3a4c782c6..94b4ffbacb 100644
  #include "build/build_config.h"
  #include "skia/ext/font_utils.h"
  #include "third_party/blink/public/common/features.h"
-@@ -144,6 +147,9 @@ const FontPlatformData* FontCache::SystemFontPlatformData(
+@@ -144,6 +147,9 @@ const FontPlatformData* FontCache::Syste
  }
  #endif
  
@@ -30,7 +28,7 @@ index b3a4c782c6..94b4ffbacb 100644
  const FontPlatformData* FontCache::GetFontPlatformData(
      const FontDescription& font_description,
      const FontFaceCreationParams& creation_params,
-@@ -155,6 +161,47 @@ const FontPlatformData* FontCache::GetFontPlatformData(
+@@ -155,6 +161,47 @@ const FontPlatformData* FontCache::GetFo
      PlatformInit();
    }
  

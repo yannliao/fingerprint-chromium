@@ -1,5 +1,3 @@
-diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
-index 3ffbce28c0..02e27316e9 100644
 --- a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
 +++ b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
 @@ -13,6 +13,7 @@
@@ -18,7 +16,7 @@ index 3ffbce28c0..02e27316e9 100644
  #include "components/viz/common/resources/shared_image_format_utils.h"
  #include "third_party/blink/public/common/metrics/document_update_reason.h"
  #include "third_party/blink/public/mojom/devtools/console_message.mojom-blink-forward.h"
-@@ -508,7 +510,9 @@ ImageData* BaseRenderingContext2D::getImageDataInternal(
+@@ -508,7 +510,9 @@ ImageData* BaseRenderingContext2D::getIm
            snapshot->PaintImageForCurrentFrame().GetSkImageInfo().bounds();
        DCHECK(!bounds.intersect(SkIRect::MakeXYWH(sx, sy, sw, sh)));
      }
@@ -29,7 +27,7 @@ index 3ffbce28c0..02e27316e9 100644
        StaticBitmapImage::ShuffleSubchannelColorData(image_data_pixmap.addr(), image_data_pixmap.info(), sx, sy);
      }
    }
-@@ -1197,7 +1201,8 @@ TextMetrics* BaseRenderingContext2D::measureText(const String& text) {
+@@ -1197,7 +1201,8 @@ TextMetrics* BaseRenderingContext2D::mea
            : nullptr);
  
    // Scale text metrics if enabled
@@ -39,8 +37,6 @@ index 3ffbce28c0..02e27316e9 100644
      if (HostAsOffscreenCanvas()) {
        if (auto* window = DynamicTo<LocalDOMWindow>(GetTopExecutionContext())) {
          if (window->GetFrame() && window->GetFrame()->GetDocument())
-diff --git a/third_party/blink/renderer/platform/graphics/image_data_buffer.cc b/third_party/blink/renderer/platform/graphics/image_data_buffer.cc
-index f3eb20631a..4d51151370 100644
 --- a/third_party/blink/renderer/platform/graphics/image_data_buffer.cc
 +++ b/third_party/blink/renderer/platform/graphics/image_data_buffer.cc
 @@ -32,8 +32,10 @@
@@ -54,7 +50,7 @@ index f3eb20631a..4d51151370 100644
  #include "third_party/blink/renderer/platform/image-encoders/image_encoder_utils.h"
  #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
  #include "third_party/blink/renderer/platform/wtf/text/base64.h"
-@@ -130,7 +132,8 @@ base::span<const uint8_t> ImageDataBuffer::PixelData() const {
+@@ -130,7 +132,8 @@ base::span<const uint8_t> ImageDataBuffe
  bool ImageDataBuffer::EncodeImage(const ImageEncodingMimeType mime_type,
                                    const double& quality,
                                    Vector<unsigned char>* encoded_image) const {
@@ -64,8 +60,6 @@ index f3eb20631a..4d51151370 100644
      // shuffle subchannel color data within the pixmap
      StaticBitmapImage::ShuffleSubchannelColorData(pixmap_.writable_addr(), pixmap_.info(), 0, 0);
    }
-diff --git a/third_party/blink/renderer/platform/graphics/static_bitmap_image.cc b/third_party/blink/renderer/platform/graphics/static_bitmap_image.cc
-index 5a9545396e..76d70d1f79 100644
 --- a/third_party/blink/renderer/platform/graphics/static_bitmap_image.cc
 +++ b/third_party/blink/renderer/platform/graphics/static_bitmap_image.cc
 @@ -4,9 +4,11 @@
@@ -80,7 +74,7 @@ index 5a9545396e..76d70d1f79 100644
  #include "gpu/command_buffer/client/gles2_interface.h"
  #include "third_party/blink/renderer/platform/graphics/accelerated_static_bitmap_image.h"
  #include "third_party/blink/renderer/platform/graphics/graphics_context.h"
-@@ -131,15 +133,10 @@ void StaticBitmapImage::ShuffleSubchannelColorData(const void *addr, const SkIma
+@@ -131,15 +133,10 @@ void StaticBitmapImage::ShuffleSubchanne
      return;
    }
  
@@ -100,7 +94,7 @@ index 5a9545396e..76d70d1f79 100644
    }
  
    auto colorType = info.colorType();
-@@ -147,120 +144,157 @@ void StaticBitmapImage::ShuffleSubchannelColorData(const void *addr, const SkIma
+@@ -147,120 +144,157 @@ void StaticBitmapImage::ShuffleSubchanne
  
    DLOG(INFO) << "BRM: ShuffleSubchannelColorData() w=" << w << " h=" << h << " colorType=" << colorType << " fRowBytes=" << fRowBytes;
  
@@ -116,8 +110,6 @@ index 5a9545396e..76d70d1f79 100644
 -    uint8_t shuffleR = base::RandInt(0, 4);
 -    uint8_t shuffleG = (shuffleR + x) % 4;
 -    uint8_t shuffleB = (shuffleG + y) % 4;
--
--    // manipulate pixel data to slightly change the R, G, B components
 +  auto pixels = (w * h) / 128;
 +  if (pixels > 10) {
 +    pixels = 10;
@@ -144,7 +136,8 @@ index 5a9545396e..76d70d1f79 100644
 +    uint8_t shuffleR = std::hash<std::string>{}(pixel_key_r) & 1;
 +    uint8_t shuffleG = std::hash<std::string>{}(pixel_key_g) & 1;
 +    uint8_t shuffleB = std::hash<std::string>{}(pixel_key_b) & 1;
-+
+ 
+-    // manipulate pixel data to slightly change the R, G, B components
 +    // 操作像素数据，对R、G、B分量进行细微修改
      switch (colorType) {
        case kAlpha_8_SkColorType:
@@ -153,16 +146,16 @@ index 5a9545396e..76d70d1f79 100644
 -         auto r = SkColorGetR(*pixel), g = SkColorGetG(*pixel), b = SkColorGetB(*pixel), a = SkColorGetA(*pixel);
 +          auto *pixel = writable_addr(uint8_t, addr, fRowBytes, x, y);
 +          auto r = SkColorGetR(*pixel), g = SkColorGetG(*pixel), b = SkColorGetB(*pixel), a = SkColorGetA(*pixel);
-+
-+          // 避免修改纯黑色(0,0,0)和纯白色(255,255,255)
-+          if ((r == 0 && g == 0 && b == 0) || (r == 255 && g == 255 && b == 255)) {
-+            break; // 跳过这个像素
-+          }
  
 -         r = shuffleComponent(r, UINT8_MAX-1, shuffleR);
 -         g = shuffleComponent(g, UINT8_MAX-1, shuffleG);
 -         b = shuffleComponent(b, UINT8_MAX-1, shuffleB);
 -         // alpha is left unchanged
++          // 避免修改纯黑色(0,0,0)和纯白色(255,255,255)
++          if ((r == 0 && g == 0 && b == 0) || (r == 255 && g == 255 && b == 255)) {
++            break; // 跳过这个像素
++          }
++
 +          // 对非纯黑/纯白的像素设置最后1位
 +          r = (r & ~0x1) | shuffleR;
 +          g = (g & ~0x1) | shuffleG;
@@ -200,8 +193,6 @@ index 5a9545396e..76d70d1f79 100644
 -         unsigned r16 = (r & SK_R16_MASK) << SK_R16_SHIFT;
 -         unsigned g16 = (g & SK_G16_MASK) << SK_G16_SHIFT;
 -         unsigned b16 = (b & SK_B16_MASK) << SK_B16_SHIFT;
--
--         *pixel = r16 | g16 | b16;
 +          auto *pixel = writable_addr(uint16_t, addr, fRowBytes, x, y);
 +          unsigned r = SkPacked16ToR32(*pixel);
 +          unsigned g = SkPacked16ToG32(*pixel);
@@ -220,7 +211,8 @@ index 5a9545396e..76d70d1f79 100644
 +          unsigned r16 = (r & SK_R16_MASK) << SK_R16_SHIFT;
 +          unsigned g16 = (g & SK_G16_MASK) << SK_G16_SHIFT;
 +          unsigned b16 = (b & SK_B16_MASK) << SK_B16_SHIFT;
-+
+ 
+-         *pixel = r16 | g16 | b16;
 +          *pixel = r16 | g16 | b16;
        }
        break;
@@ -228,7 +220,9 @@ index 5a9545396e..76d70d1f79 100644
        {
 -         auto *pixel = writable_addr(uint16_t, addr, fRowBytes, x, y);
 -         auto a = SkGetPackedA4444(*pixel), r = SkGetPackedR4444(*pixel), g = SkGetPackedG4444(*pixel), b = SkGetPackedB4444(*pixel);
--
++          auto *pixel = writable_addr(uint16_t, addr, fRowBytes, x, y);
++          auto a = SkGetPackedA4444(*pixel), r = SkGetPackedR4444(*pixel), g = SkGetPackedG4444(*pixel), b = SkGetPackedB4444(*pixel);
+ 
 -         r = shuffleComponent(r, 15, shuffleR);
 -         g = shuffleComponent(g, 15, shuffleG);
 -         b = shuffleComponent(b, 15, shuffleB);
@@ -238,11 +232,6 @@ index 5a9545396e..76d70d1f79 100644
 -         unsigned r4 = (r & 0xF) << SK_R4444_SHIFT;
 -         unsigned g4 = (g & 0xF) << SK_G4444_SHIFT;
 -         unsigned b4 = (b & 0xF) << SK_B4444_SHIFT;
--
--         *pixel = r4 | b4 | g4 | a4;
-+          auto *pixel = writable_addr(uint16_t, addr, fRowBytes, x, y);
-+          auto a = SkGetPackedA4444(*pixel), r = SkGetPackedR4444(*pixel), g = SkGetPackedG4444(*pixel), b = SkGetPackedB4444(*pixel);
-+
 +          // 避免修改纯黑色(0,0,0)和纯白色(15,15,15) - ARGB4444格式的最大值
 +          if ((r == 0 && g == 0 && b == 0) || (r == 15 && g == 15 && b == 15)) {
 +            break; // 跳过这个像素
@@ -258,7 +247,8 @@ index 5a9545396e..76d70d1f79 100644
 +          unsigned r4 = (r & 0xF) << SK_R4444_SHIFT;
 +          unsigned g4 = (g & 0xF) << SK_G4444_SHIFT;
 +          unsigned b4 = (b & 0xF) << SK_B4444_SHIFT;
-+
+ 
+-         *pixel = r4 | b4 | g4 | a4;
 +          *pixel = r4 | b4 | g4 | a4;
        }
        break;
@@ -268,16 +258,16 @@ index 5a9545396e..76d70d1f79 100644
 -         auto a = SkGetPackedA32(*pixel), r = SkGetPackedR32(*pixel), g = SkGetPackedG32(*pixel), b = SkGetPackedB32(*pixel);
 +          auto *pixel = writable_addr(uint32_t, addr, fRowBytes, x, y);
 +          auto a = SkGetPackedA32(*pixel), r = SkGetPackedR32(*pixel), g = SkGetPackedG32(*pixel), b = SkGetPackedB32(*pixel);
-+
-+          // 避免修改纯黑色(0,0,0)和纯白色(255,255,255)
-+          if ((r == 0 && g == 0 && b == 0) || (r == 255 && g == 255 && b == 255)) {
-+            break; // 跳过这个像素
-+          }
  
 -         r = shuffleComponent(r, UINT8_MAX-1, shuffleR);
 -         g = shuffleComponent(g, UINT8_MAX-1, shuffleG);
 -         b = shuffleComponent(b, UINT8_MAX-1, shuffleB);
 -         // alpha is left unchanged
++          // 避免修改纯黑色(0,0,0)和纯白色(255,255,255)
++          if ((r == 0 && g == 0 && b == 0) || (r == 255 && g == 255 && b == 255)) {
++            break; // 跳过这个像素
++          }
++
 +          // 对其他颜色设置最后1位
 +          r = (r & ~0x1) | shuffleR;
 +          g = (g & ~0x1) | shuffleG;
@@ -295,16 +285,16 @@ index 5a9545396e..76d70d1f79 100644
 -         auto a = SkGetPackedA32(*pixel), b = SkGetPackedR32(*pixel), g = SkGetPackedG32(*pixel), r = SkGetPackedB32(*pixel);
 +          auto *pixel = writable_addr(uint32_t, addr, fRowBytes, x, y);
 +          auto a = SkGetPackedA32(*pixel), b = SkGetPackedR32(*pixel), g = SkGetPackedG32(*pixel), r = SkGetPackedB32(*pixel);
-+
-+          // 避免修改纯黑色(0,0,0)和纯白色(255,255,255)
-+          if ((r == 0 && g == 0 && b == 0) || (r == 255 && g == 255 && b == 255)) {
-+            break; // 跳过这个像素
-+          }
  
 -         r = shuffleComponent(r, UINT8_MAX-1, shuffleR);
 -         g = shuffleComponent(g, UINT8_MAX-1, shuffleG);
 -         b = shuffleComponent(b, UINT8_MAX-1, shuffleB);
 -         // alpha is left unchanged
++          // 避免修改纯黑色(0,0,0)和纯白色(255,255,255)
++          if ((r == 0 && g == 0 && b == 0) || (r == 255 && g == 255 && b == 255)) {
++            break; // 跳过这个像素
++          }
++
 +          // 对其他颜色设置最后1位
 +          r = (r & ~0x1) | shuffleR;
 +          g = (g & ~0x1) | shuffleG;

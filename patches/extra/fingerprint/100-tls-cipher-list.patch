@@ -1,0 +1,58 @@
+--- a/components/ungoogled/ungoogled_switches.cc
++++ b/components/ungoogled/ungoogled_switches.cc
+@@ -42,4 +42,7 @@ const char kFingerprintPlatformVersion[]
+ // Specify the timezone
+ const char kFingerprintTimezone[] = "timezone";
+ 
++// Specify the Cipher list
++const char kFingerprintCiphers[] = "fingerprint-cipher-list";
++
+ }  // namespace switches
+--- a/components/ungoogled/ungoogled_switches.h
++++ b/components/ungoogled/ungoogled_switches.h
+@@ -24,6 +24,7 @@ COMPONENT_EXPORT(UNGOOGLED) extern const
+ COMPONENT_EXPORT(UNGOOGLED) extern const char kFingerprintPlatform[];
+ COMPONENT_EXPORT(UNGOOGLED) extern const char kFingerprintPlatformVersion[];
+ COMPONENT_EXPORT(UNGOOGLED) extern const char kFingerprintTimezone[];
++COMPONENT_EXPORT(UNGOOGLED) extern const char kFingerprintCiphers[];
+ }
+ 
+ #endif  // THIRD_PARTY_UNGOOGLED_FINGERPRINTING_SWITCHES_H_
+--- a/net/BUILD.gn
++++ b/net/BUILD.gn
+@@ -1129,6 +1129,7 @@ component("net") {
+     ":net_deps",
+     "//components/miracle_parameter/common",
+     "//components/network_time/time_tracker",
++    "//components/ungoogled:ungoogled_switches",
+     "//net/http:transport_security_state_generated_files",
+     "//third_party/simdutf:simdutf",
+   ]
+--- a/net/socket/ssl_client_socket_impl.cc
++++ b/net/socket/ssl_client_socket_impl.cc
+@@ -35,7 +35,9 @@
+ #include "base/synchronization/lock.h"
+ #include "base/task/sequenced_task_runner.h"
+ #include "base/values.h"
++#include "base/command_line.h"
+ #include "build/build_config.h"
++#include "components/ungoogled/ungoogled_switches.h"
+ #include "crypto/ec_private_key.h"
+ #include "crypto/openssl_util.h"
+ #include "net/base/features.h"
+@@ -726,6 +728,15 @@ int SSLClientSocketImpl::Init() {
+   // Use BoringSSL defaults, but disable 3DES and HMAC-SHA1 ciphers in ECDSA.
+   // These are the remaining CBC-mode ECDSA ciphers.
+   std::string command("ALL:!aPSK:!ECDSA+SHA1:!3DES");
++  // fingerprint patchs
++  const base::CommandLine* command_line = base::CommandLine::ForCurrentProcess();
++  if (command_line->HasSwitch(switches::kFingerprintCiphers)) {
++    std::string cipher_list_str = command_line->GetSwitchValueASCII(switches::kFingerprintCiphers);
++    if (!cipher_list_str.empty()) {
++      command = cipher_list_str;
++    }
++  }
++  // fingerprint patchs
+ 
+   if (ssl_config_.require_ecdhe)
+     command.append(":!kRSA");
