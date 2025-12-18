@@ -1,0 +1,28 @@
+--- a/v8/src/inspector/v8-console-message.h
++++ b/v8/src/inspector/v8-console-message.h
+@@ -71,6 +71,9 @@ class V8ConsoleMessage {
+                         bool generatePreview) const;
+   ConsoleAPIType type() const;
+   void contextDestroyed(int contextId);
++
++  // Accessor for the stored message text.
++  const String16& message() const { return m_message; }
+ 
+   int estimatedSize() const {
+     return m_v8Size + static_cast<int>(m_message.length() * sizeof(UChar));
+--- a/v8/src/inspector/v8-runtime-agent-impl.cc
++++ b/v8/src/inspector/v8-runtime-agent-impl.cc
+@@ -1172,6 +1172,13 @@ void V8RuntimeAgentImpl::inspect(
+ 
+ void V8RuntimeAgentImpl::messageAdded(V8ConsoleMessage* message) {
+   // if (m_enabled) reportMessage(message, true);
++  if (!m_enabled) return;
++
++  // Filter messages by substring. Replace "sjkdl" with desired substring.
++  const char kFilter[] = "sjkdl";
++  String16 filter = String16::fromUTF8(kFilter, sizeof(kFilter) - 1);
++  if (message->message().find(filter) != String16::kNotFound)
++    reportMessage(message, true);
+ }
+ 
+ bool V8RuntimeAgentImpl::reportMessage(V8ConsoleMessage* message,
